@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InnovaTec | Pedidos de Impresión 3D</title>
+<meta name="description" content="Solicitá tu impresión 3D en InnovaTec y consultá el estado de tu pedido." />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'innova-blue': '#234083',
+          'innova-green': '#2FA84F',
+          'innova-yellow': '#E1BA22',
+          'innova-dark': '#122144',
+        },
+        fontFamily: { display: ['Poppins','sans-serif'] },
+      }
+    }
+  };
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- Detalles geométricos translúcidos en los costados, inspirados en los cortes del logo -->
+<svg class="side-deco left" viewBox="0 0 220 800" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="0,0 90,0 0,180" fill="#234083" opacity="0.05"/>
+  <polygon points="0,260 70,320 0,420" fill="#2FA84F" opacity="0.06"/>
+  <polygon points="0,520 50,600 0,720" fill="#E1BA22" opacity="0.06"/>
+</svg>
+<svg class="side-deco right" viewBox="0 0 220 800" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="0,0 90,0 0,180" fill="#2FA84F" opacity="0.05"/>
+  <polygon points="0,300 70,360 0,460" fill="#234083" opacity="0.06"/>
+  <polygon points="0,560 50,640 0,760" fill="#E1BA22" opacity="0.05"/>
+</svg>
+
+<!-- Header minimalista -->
+<header class="relative z-10 max-w-5xl mx-auto px-5 md:px-8 h-24 flex items-center">
+  <div class="flex items-center gap-3 anim-fade-scale">
+    <img src="assets/logo.svg" alt="InnovaTec" class="w-11 h-11" />
+    <div class="leading-tight">
+      <p class="font-display font-extrabold text-lg tracking-tight text-innova-dark">InnovaTec</p>
+      <p class="text-[11px] text-slate-400 font-medium -mt-0.5">Impresión 3D · Pedidos</p>
+    </div>
+  </div>
+</header>
+
+<main class="relative z-10 max-w-5xl mx-auto px-5 md:px-8 pb-20">
+
+  <!-- Formulario de pedido -->
+  <section class="pt-6 md:pt-10 anim-fade-up">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-innova-green/10 text-innova-green text-xs font-semibold tracking-wide uppercase mb-4">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Taller de Impresión 3D
+      </span>
+      <h1 class="font-display text-3xl md:text-4xl font-bold text-innova-dark mb-3">Solicitá tu pedido de impresión 3D</h1>
+      <p class="text-slate-500">Completá el formulario y subí tu archivo <span class="font-semibold text-innova-dark">.stl, .obj</span> o <span class="font-semibold text-innova-dark">.3mf</span>.</p>
+    </div>
+
+    <form id="order-form" novalidate class="card max-w-2xl mx-auto p-6 md:p-10 space-y-5">
+      <div class="field">
+        <input type="text" id="f-nombre" placeholder=" " autocomplete="off" required minlength="3" />
+        <label for="f-nombre">Nombre y Apellido</label>
+        <i data-lucide="user" class="field-icon"></i>
+        <p class="field-error"></p>
+      </div>
+
+      <div class="field">
+        <select id="f-curso" required>
+          <option value="" disabled selected></option>
+          <option>1° Año</option><option>2° Año</option><option>3° Año</option>
+          <option>4° Año</option><option>5° Año</option><option>6° Año</option>
+          <option>Docente / Preceptor</option><option>Otro</option>
+        </select>
+        <label for="f-curso">Curso del Alumno</label>
+        <i data-lucide="graduation-cap" class="field-icon"></i>
+        <p class="field-error"></p>
+      </div>
+
+      <div class="field">
+        <input type="email" id="f-email" placeholder=" " autocomplete="off" required />
+        <label for="f-email">Email del Alumno</label>
+        <i data-lucide="mail" class="field-icon"></i>
+        <p class="field-error"></p>
+      </div>
+
+      <div class="field">
+        <input type="date" id="f-fecha" placeholder=" " required />
+        <label for="f-fecha">Fecha de entrega deseada</label>
+        <i data-lucide="calendar" class="field-icon"></i>
+        <p class="field-error"></p>
+      </div>
+
+      <div>
+        <p class="text-sm font-semibold text-innova-dark mb-2">Archivo 3D <span class="text-slate-400 font-normal">(.stl, .obj, .3mf — máx. 50MB)</span></p>
+        <div id="dropzone" class="dropzone p-8 text-center">
+          <input id="f-file" type="file" accept=".stl,.obj,.3mf" class="hidden" />
+          <div id="dz-empty">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-innova-blue/10 flex items-center justify-center mb-3 anim-float">
+              <i data-lucide="upload-cloud" class="w-7 h-7 text-innova-blue"></i>
+            </div>
+            <p class="text-sm font-semibold text-innova-dark">Arrastrá tu archivo aquí</p>
+            <p class="text-xs text-slate-400 mt-1">o hacé clic para seleccionar</p>
+          </div>
+          <div id="dz-file" hidden class="text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-innova-green/10 flex items-center justify-center shrink-0">
+                <i data-lucide="box" class="w-5 h-5 text-innova-green"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p id="dz-filename" class="text-sm font-semibold truncate"></p>
+                <p id="dz-filesize" class="text-xs text-slate-400"></p>
+              </div>
+              <button type="button" id="dz-remove" class="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-500 transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="progress-track mt-3"><div id="dz-progress" class="progress-bar"></div></div>
+          </div>
+        </div>
+        <p id="file-error" class="field-error"></p>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary w-full rounded-2xl py-4 font-semibold text-sm">
+        <span style="display:flex;align-items:center;justify-content:center;gap:.5rem;">
+          <i data-lucide="send" class="w-4 h-4"></i> Enviar Pedido
+        </span>
+      </button>
+      <p class="text-center text-[11px] text-slate-400">Al enviar, se notificará automáticamente a la cooperativa por correo.</p>
+    </form>
+  </section>
+
+  <!-- Consultar estado de pedido -->
+  <section class="pt-16 anim-fade-up" id="lookup">
+    <div class="text-center max-w-xl mx-auto mb-8">
+      <h2 class="font-display text-2xl font-bold text-innova-dark mb-2">Consultá el estado de tu pedido</h2>
+      <p class="text-slate-500 text-sm">Ingresá el email con el que hiciste tu solicitud.</p>
+    </div>
+
+    <form id="lookup-form" class="max-w-md mx-auto flex gap-2 mb-4">
+      <div class="field flex-1">
+        <input type="email" id="lookup-email" placeholder=" " required />
+        <label for="lookup-email">Tu email</label>
+        <i data-lucide="search" class="field-icon"></i>
+      </div>
+      <button type="submit" class="btn-ghost rounded-2xl px-5 font-semibold text-sm shrink-0">Consultar</button>
+    </form>
+
+    <div id="lookup-results-wrap" hidden class="card max-w-md mx-auto p-5">
+      <div id="lookup-results"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="relative z-10 text-center text-xs text-slate-400 py-8">
+  © <span id="year"></span> InnovaTec · Sistema de Pedidos de Impresión 3D
+</footer>
+
+<!-- Overlay de éxito -->
+<div id="success-overlay" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-innova-dark/40 backdrop-blur-sm">
+  <div class="card p-10 max-w-sm w-[90%] text-center">
+    <svg class="w-20 h-20 mx-auto mb-5" viewBox="0 0 52 52">
+      <circle class="check-circle" cx="26" cy="26" r="24" fill="none" stroke="#2FA84F" stroke-width="3"/>
+      <path class="check-mark" fill="none" stroke="#2FA84F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14 27l7 7 16-16"/>
+    </svg>
+    <h3 class="font-display text-xl font-bold text-innova-dark mb-2">¡Pedido enviado!</h3>
+    <p class="text-slate-500 text-sm mb-6">Recibimos tu solicitud correctamente. Podés consultar el estado más abajo cuando quieras.</p>
+    <button id="close-success" class="btn-primary rounded-2xl py-3 px-8 font-semibold text-sm"><span>Entendido</span></button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+  <div class="flex items-center gap-2 bg-innova-dark text-white text-sm font-medium px-5 py-3 rounded-xl shadow-2xl">
+    <i data-lucide="alert-circle" class="w-4 h-4 text-innova-yellow"></i>
+    <span id="toast-msg"></span>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Panel de Administración | InnovaTec</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'innova-blue': '#234083',
+          'innova-green': '#2FA84F',
+          'innova-yellow': '#E1BA22',
+          'innova-dark': '#122144',
+        },
+        fontFamily: { display: ['Poppins','sans-serif'] },
+      }
+    }
+  };
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<!-- =====================================================
+     LOGIN
+====================================================== -->
+<section id="view-login" class="min-h-screen flex items-center justify-center px-5">
+  <div class="w-full max-w-sm anim-fade-up">
+    <div class="text-center mb-8">
+      <img src="../assets/logo.svg" alt="InnovaTec" class="w-14 h-14 mx-auto mb-4" />
+      <h1 class="font-display text-2xl font-bold text-innova-dark">Panel de Administración</h1>
+      <p class="text-slate-500 text-sm mt-1">Acceso exclusivo para la cooperativa.</p>
+    </div>
+
+    <form id="login-form" class="card p-8 space-y-4">
+      <div class="field">
+        <input type="email" id="admin-email" placeholder=" " autocomplete="username" required />
+        <label for="admin-email">Email</label>
+        <i data-lucide="mail" class="field-icon"></i>
+      </div>
+      <div class="field">
+        <input type="password" id="admin-pass" placeholder=" " autocomplete="current-password" required />
+        <label for="admin-pass">Contraseña</label>
+        <i data-lucide="lock" class="field-icon"></i>
+      </div>
+      <p id="login-error" class="field-error"></p>
+      <button type="submit" id="login-btn" class="btn-primary w-full rounded-2xl py-3.5 font-semibold text-sm">
+        <span>Ingresar</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- =====================================================
+     DASHBOARD
+====================================================== -->
+<section id="view-dashboard" hidden class="max-w-6xl mx-auto px-5 md:px-8 py-10 view-transition">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div class="flex items-center gap-3">
+      <img src="../assets/logo.svg" alt="InnovaTec" class="w-9 h-9" />
+      <div>
+        <h1 class="font-display text-xl font-bold text-innova-dark">Panel de Pedidos</h1>
+        <p class="text-xs text-slate-400">Conectado como <span id="admin-email-label" class="font-medium text-slate-500"></span></p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <button id="export-csv" class="btn-ghost rounded-xl px-4 py-2.5 text-sm font-semibold inline-flex items-center gap-2">
+        <i data-lucide="file-down" class="w-4 h-4"></i> Exportar CSV
+      </button>
+      <button id="logout-btn" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-red-500 transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i> Cerrar sesión
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="card p-4 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-innova-blue/10 flex items-center justify-center shrink-0">
+        <i data-lucide="layers" class="w-5 h-5 text-innova-blue"></i>
+      </div>
+      <div><p id="stat-total" class="text-xl font-bold leading-none">0</p><p class="text-xs text-slate-400 mt-1">Total</p></div>
+    </div>
+    <div class="card p-4 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-innova-yellow/10 flex items-center justify-center shrink-0">
+        <i data-lucide="clock" class="w-5 h-5 text-innova-yellow"></i>
+      </div>
+      <div><p id="stat-pendiente" class="text-xl font-bold leading-none">0</p><p class="text-xs text-slate-400 mt-1">Pendientes</p></div>
+    </div>
+    <div class="card p-4 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-innova-blue/10 flex items-center justify-center shrink-0">
+        <i data-lucide="printer" class="w-5 h-5 text-innova-blue"></i>
+      </div>
+      <div><p id="stat-impresion" class="text-xl font-bold leading-none">0</p><p class="text-xs text-slate-400 mt-1">En Impresión</p></div>
+    </div>
+    <div class="card p-4 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-innova-green/10 flex items-center justify-center shrink-0">
+        <i data-lucide="check-circle" class="w-5 h-5 text-innova-green"></i>
+      </div>
+      <div><p id="stat-listo" class="text-xl font-bold leading-none">0</p><p class="text-xs text-slate-400 mt-1">Listos para retirar</p></div>
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  <div class="card p-5 md:p-6 overflow-x-auto thin-scroll">
+    <table class="w-full min-w-[720px]">
+      <thead>
+        <tr class="text-left text-xs font-semibold text-slate-400 uppercase tracking-wide border-b border-slate-100">
+          <th class="pb-3 pr-4">Alumno</th>
+          <th class="pb-3 pr-4">Email</th>
+          <th class="pb-3 pr-4">Entrega</th>
+          <th class="pb-3 pr-4">Archivo</th>
+          <th class="pb-3 pr-4">Estado</th>
+          <th class="pb-3 pr-4">Cambiar estado</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<script type="module" src="../js/admin.js"></script>
+</body>
+</html>

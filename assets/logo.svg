@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" width="220" height="200" role="img" aria-label="InnovaTec">
+  <!-- Recreación estilizada del isotipo InnovaTec a partir de la imagen provista.
+       Reemplazá este archivo por el logo original (mismo nombre, assets/logo.svg
+       o assets/logo.png cambiando el src en index.html / admin/index.html) para
+       una réplica exacta. -->
+  <rect x="8" y="78" width="30" height="94" fill="#234083"/>
+  <polygon points="110,18 165,74 165,96 110,54 55,96 55,74" fill="#E1BA22"/>
+  <polygon points="50,132 100,86 132,86 132,64 182,106 132,148 132,126 100,126" fill="#2FA84F"/>
+  <polygon points="55,172 165,172 110,116" fill="#122144"/>
+</svg>

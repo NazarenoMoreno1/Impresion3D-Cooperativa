@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pedidos de impresión 3D.
+    match /pedidos/{pedidoId} {
+      // Lectura pública: necesaria para que cualquier alumno pueda
+      // consultar el estado de SU pedido ingresando su email, sin login.
+      // Trade-off de privacidad: implica que nombre/curso/email/estado de
+      // TODOS los pedidos son técnicamente legibles por cualquiera que
+      // consulte Firestore directamente (no solo vía la pantalla de
+      // consulta). Ver README.md, sección "Seguridad" para la alternativa
+      // reforzada con Cloud Functions si esto no es aceptable.
+      allow read: if true;
+
+      // Creación pública: el alumno no inicia sesión para pedir una
+      // impresión. Se valida la forma del documento para evitar basura.
+      allow create: if isValidNewPedido(request.resource.data);
+
+      // Solo la cooperativa (autenticada) puede cambiar estado o borrar.
+      allow update, delete: if request.auth != null;
+    }
+
+    // Colección consumida por la extensión oficial de Firebase
+    // "Trigger Email from Firestore" para el envío de notificaciones.
+    match /mail/{mailId} {
+      allow create: if isValidMail(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    function isValidNewPedido(data) {
+      return data.keys().hasAll(
+          ['nombre','curso','email','fecha','fileName','fileSize','filePath','fileURL','status','createdAt']
+        )
+        && data.nombre is string && data.nombre.size() >= 3
+        && data.curso is string && data.curso.size() > 0
+        && data.email is string && data.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$')
+        && data.fecha is string
+        && data.fileName is string
+        && data.fileSize is number && data.fileSize <= 52428800
+        && data.status == 'Pendiente';
+    }
+
+    function isValidMail(data) {
+      return data.to is list
+        && data.message is map
+        && data.message.subject is string;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /pedidos/{pedidoId}/{fileName} {
+      // Lectura pública: permite que la cooperativa descargue el archivo
+      // desde el link guardado en Firestore sin necesitar sesión iniciada
+      // en cada dispositivo del taller.
+      allow read: if true;
+
+      // El alumno sube su propio archivo sin login. Se valida tamaño y
+      // extensión para bloquear archivos inválidos o demasiado pesados.
+      allow create: if request.resource.size < 50 * 1024 * 1024
+        && fileName.matches('.*[.](stl|obj|3mf|STL|OBJ|3MF)$');
+
+      // Solo la cooperativa (autenticada) puede sobrescribir o borrar.
+      allow update, delete: if request.auth != null;
+    }
+  }
+}
