@@ -18,6 +18,3 @@ export const firebaseConfig = {
   messagingSenderId: "TU_SENDER_ID",
   appId: "TU_APP_ID",
 };
-
-// Email de la cooperativa que recibe la notificación de cada pedido nuevo.
-export const NOTIFY_EMAIL = "cooperativaetecum@gmail.com";

@@ -1,0 +1,136 @@
+<!--
+  PLANTILLA DE CORREO · InnovaTec
+  ============================================================
+  Este archivo NO se sirve desde la web. Es el HTML que tenés que
+  pegar en EmailJS: Email Templates → tu template → editor en modo
+  código ("Code Editor" / "</> Edit content as HTML").
+
+  Variables usadas (las envía js/app.js, función sendNotificationEmail):
+    {{to_email}}     Destinatario (cooperativaetecum@gmail.com)
+    {{nombre}}       Nombre y apellido del alumno
+    {{curso}}        Curso del alumno
+    {{email}}        Email del alumno
+    {{fecha}}        Fecha de entrega deseada
+    {{archivo}}      Nombre y tamaño del archivo 3D
+    {{archivo_url}}  Link de descarga del archivo (Firebase Storage)
+    {{estado}}       Estado inicial del pedido (Pendiente)
+    {{fecha_envio}}  Fecha y hora en que se generó el pedido
+
+  En la configuración del template de EmailJS, el campo "To email"
+  debe usar la variable {{to_email}}.
+  ============================================================
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nuevo pedido de impresión 3D</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FAFAFA;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAFAFA;padding:32px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(18,33,68,0.08);">
+
+          <!-- Header con degradado de marca -->
+          <tr>
+            <td style="background:linear-gradient(90deg,#234083,#2FA84F);padding:24px 32px;">
+              <span style="font-family:Arial,sans-serif;font-size:20px;font-weight:800;color:#ffffff;">InnovaTec</span>
+              <br />
+              <span style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.05em;color:#e8f3ec;text-transform:uppercase;">
+                Sistema de Pedidos · Impresión 3D
+              </span>
+            </td>
+          </tr>
+
+          <!-- Cuerpo -->
+          <tr>
+            <td style="padding:36px 32px 8px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="background-color:#e9f8ee;border-radius:9999px;padding:6px 14px;">
+                    <span style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#1d7d3a;">
+                      ● Nuevo pedido recibido
+                    </span>
+                  </td>
+                </tr>
+              </table>
+              <h1 style="font-family:Arial,sans-serif;font-size:22px;color:#122144;margin:18px 0 8px 0;">
+                Se generó una nueva solicitud de impresión 3D
+              </h1>
+              <p style="font-family:Arial,sans-serif;font-size:14px;color:#5b6273;line-height:1.6;margin:0 0 24px 0;">
+                Un alumno completó el formulario del taller. Revisá los detalles a continuación y gestionalo desde el
+                Panel de Administración de InnovaTec.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Tabla de datos -->
+          <tr>
+            <td style="padding:0 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #eceef5;border-radius:14px;overflow:hidden;">
+                <tr>
+                  <td style="padding:14px 18px;background-color:#FAFAFA;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#8a91a8;width:150px;">ALUMNO</td>
+                  <td style="padding:14px 18px;font-family:Arial,sans-serif;font-size:14px;color:#122144;font-weight:600;">{{nombre}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 18px;background-color:#FAFAFA;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#8a91a8;">CURSO</td>
+                  <td style="padding:14px 18px;font-family:Arial,sans-serif;font-size:14px;color:#122144;">{{curso}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 18px;background-color:#FAFAFA;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#8a91a8;">EMAIL</td>
+                  <td style="padding:14px 18px;font-family:Arial,sans-serif;font-size:14px;color:#234083;">
+                    <a href="mailto:{{email}}" style="color:#234083;text-decoration:none;">{{email}}</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 18px;background-color:#FAFAFA;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#8a91a8;">ENTREGA DESEADA</td>
+                  <td style="padding:14px 18px;font-family:Arial,sans-serif;font-size:14px;color:#122144;">{{fecha}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 18px;background-color:#FAFAFA;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#8a91a8;">ARCHIVO 3D</td>
+                  <td style="padding:14px 18px;font-family:Arial,sans-serif;font-size:14px;color:#122144;">{{archivo}}</td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 18px;background-color:#FAFAFA;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#8a91a8;">ESTADO</td>
+                  <td style="padding:14px 18px;font-family:Arial,sans-serif;font-size:13px;">
+                    <span style="background-color:#fdf6e0;color:#8a6d0a;font-weight:700;padding:4px 12px;border-radius:9999px;">{{estado}}</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- CTA -->
+          <tr>
+            <td style="padding:28px 32px 8px 32px;" align="center">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="border-radius:12px;background-color:#234083;">
+                    <a href="{{archivo_url}}" style="display:inline-block;padding:14px 32px;font-family:Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">
+                      Descargar archivo 3D
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:28px 32px 32px 32px;">
+              <hr style="border:none;border-top:1px solid #eceef5;margin:0 0 16px 0;" />
+              <p style="font-family:Arial,sans-serif;font-size:11px;color:#a4aabc;line-height:1.6;margin:0;">
+                Este correo fue generado automáticamente el {{fecha_envio}} por el Sistema de Pedidos de Impresión 3D
+                de InnovaTec. No respondas a este mensaje.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

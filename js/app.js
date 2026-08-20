@@ -2,23 +2,29 @@
 // LÓGICA DE LA VISTA PÚBLICA (alumnos)
 // - Formulario de pedido con subida de archivo a Firebase Storage
 //   y registro en Firestore.
-// - Notificación automática por email vía la extensión oficial de
-//   Firebase "Trigger Email from Firestore" (ver README.md).
+// - Notificación automática por email vía EmailJS (gratis, sin
+//   backend y sin necesitar el plan pago de Firebase). Ver README.md.
 // - Buscador de estado de pedido por email, en tiempo real (onSnapshot).
 // ================================================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, doc, setDoc, query, where, orderBy,
+  getFirestore, collection, doc, setDoc, query, where, orderBy,
   onSnapshot, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getStorage, ref, uploadBytesResumable, getDownloadURL,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-import { firebaseConfig, NOTIFY_EMAIL } from "./firebase-config.js";
+import emailjs from "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm";
+import { firebaseConfig } from "./firebase-config.js";
+import { EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, NOTIFY_EMAIL } from "./email-config.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const storage = getStorage(app);
+
+if (EMAILJS_PUBLIC_KEY !== "TU_PUBLIC_KEY") {
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+}
 
 const ALLOWED_EXT = ["stl", "obj", "3mf"];
 const MAX_FILE_MB = 50;
@@ -146,36 +152,20 @@ const Form = (() => {
   }
 
   async function sendNotificationEmail(pedido) {
-    // Escribe un documento en la colección "mail", consumido por la
-    // extensión oficial de Firebase "Trigger Email from Firestore".
-    // Si no instalaste la extensión, este documento simplemente queda
-    // guardado sin efecto (no rompe el flujo del pedido).
-    const html = `
-      <div style="font-family:Arial,sans-serif;background:#FAFAFA;padding:32px;">
-        <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(18,33,68,.08);">
-          <div style="background:linear-gradient(90deg,#234083,#2FA84F);padding:22px 28px;">
-            <span style="color:#fff;font-size:18px;font-weight:800;">InnovaTec</span>
-            <div style="color:#dfe6f7;font-size:11px;letter-spacing:.05em;text-transform:uppercase;">Nuevo pedido de impresión 3D</div>
-          </div>
-          <div style="padding:28px;">
-            <p style="font-size:14px;color:#5b6273;">Se registró una nueva solicitud en el sistema de pedidos.</p>
-            <table style="width:100%;border-collapse:collapse;font-size:14px;color:#122144;">
-              <tr><td style="padding:8px 0;color:#8a91a8;width:140px;">Alumno</td><td style="padding:8px 0;font-weight:600;">${pedido.nombre}</td></tr>
-              <tr><td style="padding:8px 0;color:#8a91a8;">Curso</td><td style="padding:8px 0;">${pedido.curso}</td></tr>
-              <tr><td style="padding:8px 0;color:#8a91a8;">Email</td><td style="padding:8px 0;">${pedido.email}</td></tr>
-              <tr><td style="padding:8px 0;color:#8a91a8;">Entrega deseada</td><td style="padding:8px 0;">${fmtDate(pedido.fecha)}</td></tr>
-              <tr><td style="padding:8px 0;color:#8a91a8;">Archivo</td><td style="padding:8px 0;">${pedido.fileName} (${fmtBytes(pedido.fileSize)})</td></tr>
-            </table>
-            <p style="margin-top:20px;"><a href="${pedido.fileURL}" style="color:#234083;font-weight:600;">Descargar archivo 3D</a></p>
-          </div>
-        </div>
-      </div>`;
-    await addDoc(collection(db, "mail"), {
-      to: [NOTIFY_EMAIL],
-      message: {
-        subject: `Nuevo pedido de impresión 3D · ${pedido.nombre}`,
-        html,
-      },
+    if (EMAILJS_PUBLIC_KEY === "TU_PUBLIC_KEY") {
+      console.warn("[EmailJS] No configurado: se omitió el envío de email. Ver js/email-config.js y README.md.");
+      return;
+    }
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: NOTIFY_EMAIL,
+      nombre: pedido.nombre,
+      curso: pedido.curso,
+      email: pedido.email,
+      fecha: fmtDate(pedido.fecha),
+      archivo: `${pedido.fileName} (${fmtBytes(pedido.fileSize)})`,
+      archivo_url: pedido.fileURL,
+      estado: pedido.status,
+      fecha_envio: new Date().toLocaleString("es-AR"),
     });
   }
 

@@ -21,13 +21,6 @@ service cloud.firestore {
       allow update, delete: if request.auth != null;
     }
 
-    // Colección consumida por la extensión oficial de Firebase
-    // "Trigger Email from Firestore" para el envío de notificaciones.
-    match /mail/{mailId} {
-      allow create: if isValidMail(request.resource.data);
-      allow read, update, delete: if false;
-    }
-
     function isValidNewPedido(data) {
       return data.keys().hasAll(
           ['nombre','curso','email','fecha','fileName','fileSize','filePath','fileURL','status','createdAt']
@@ -39,12 +32,6 @@ service cloud.firestore {
         && data.fileName is string
         && data.fileSize is number && data.fileSize <= 52428800
         && data.status == 'Pendiente';
-    }
-
-    function isValidMail(data) {
-      return data.to is list
-        && data.message is map
-        && data.message.subject is string;
     }
   }
 }

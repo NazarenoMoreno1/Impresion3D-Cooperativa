@@ -12,9 +12,11 @@ index.html            Vista pública: formulario de pedido + consulta de estado
 admin/index.html       Panel privado (ruta discreta /admin, sin link visible en index.html)
 css/styles.css          Estilos, animaciones y micro-interacciones compartidos
 js/firebase-config.js   Configuración de tu proyecto Firebase (completar)
+js/email-config.js       Configuración de EmailJS para las notificaciones (completar)
 js/app.js               Lógica de la vista pública
 js/admin.js             Lógica del panel de administración
 assets/logo.svg          Isotipo InnovaTec (reemplazar por el archivo real)
+email-template.html      Plantilla de correo para pegar en EmailJS
 firestore.rules          Reglas de seguridad de Firestore
 storage.rules             Reglas de seguridad de Storage
 ```
@@ -51,36 +53,35 @@ storage.rules             Reglas de seguridad de Storage
    seleccionando Firestore + Storage y apuntando a los archivos de este
    repo, y luego `firebase deploy --only firestore:rules,storage:rules`.)
 
-## 2. Notificación automática por email
+## 2. Notificación automática por email (EmailJS, gratis)
 
-El envío de correo a `cooperativaetecum@gmail.com` se implementa con la
-extensión oficial **"Trigger Email from Firestore"** (`firebase/firestore-send-email`),
-sin necesidad de escribir un backend propio:
+El envío de correo a `cooperativaetecum@gmail.com` se hace con
+[EmailJS](https://www.emailjs.com), 100% desde el navegador, **sin backend y
+sin necesitar el plan pago (Blaze) de Firebase** — el plan gratis de EmailJS
+alcanza para 200 emails/mes.
 
-1. En la consola de Firebase → **Extensions** → buscá "Trigger Email" →
-   instalala.
-2. Requiere el plan **Blaze** (pago por uso) para instalar extensiones —
-   con el volumen de un taller escolar el costo real es prácticamente $0,
-   pero necesitás cargar una forma de pago en el proyecto.
-3. Durante la instalación, configurá el proveedor SMTP (por ejemplo Gmail
-   con una "contraseña de aplicación", o cualquier otro proveedor SMTP) y
-   dejá el nombre de la colección disparadora como **`mail`** (es el nombre
-   que ya usa `js/app.js`).
-4. Listo: cada vez que se crea un pedido, `js/app.js` escribe un documento
-   en `mail` con el HTML del correo (paleta InnovaTec) y la extensión lo
-   envía automáticamente a `cooperativaetecum@gmail.com`.
+1. Creá una cuenta gratis en https://www.emailjs.com
+2. **Email Services** → agregá un servicio (por ejemplo, conectá una cuenta
+   de Gmail). Anotá el **Service ID**.
+3. **Email Templates** → creá una plantilla nueva, abrí el editor en modo
+   código ("Code Editor") y pegá el contenido de
+   [`email-template.html`](email-template.html). Asegurate de que el campo
+   **"To email"** de la plantilla use la variable `{{to_email}}` (ya se
+   envía con el valor `cooperativaetecum@gmail.com` desde el formulario).
+   Anotá el **Template ID**.
+4. **Account → General** → copiá tu **Public Key**.
+5. Pegá los 3 valores en [`js/email-config.js`](js/email-config.js),
+   reemplazando los `TU_...`.
 
-Si preferís no habilitar Blaze todavía, la app funciona igual (el pedido se
-guarda normalmente); simplemente no se disparará el email hasta que
-instales la extensión.
+Mientras esos valores no se completen, la app funciona igual (guarda el
+pedido normalmente) pero **no** intenta enviar el email — queda un aviso en
+la consola del navegador.
 
-## 3. Configurar el archivo de configuración
+> Nota: EmailJS no adjunta el archivo 3D en el correo (los planes gratuitos
+> limitan el tamaño de adjuntos). El email notifica los datos del pedido con
+> un botón para descargar el archivo directamente desde Firebase Storage.
 
-Editá [`js/firebase-config.js`](js/firebase-config.js) con los datos reales
-de tu proyecto (paso 1.3) y, si querés cambiar el destinatario de las
-notificaciones, el valor de `NOTIFY_EMAIL` en el mismo archivo.
-
-## 4. Correr la app localmente
+## 3. Correr la app localmente
 
 Como usa Firebase Auth/Firestore, necesitás servirla por HTTP (no abrir el
 `index.html` con doble clic):
@@ -92,7 +93,7 @@ npx serve .
 - Vista pública: `http://localhost:3000`
 - Panel de administración: `http://localhost:3000/admin/`
 
-## 5. Seguridad — qué hay que saber
+## 4. Seguridad — qué hay que saber
 
 - El formulario público puede **crear** pedidos sin login (así lo pediste,
   para no exigirle cuenta al alumno) y la colección `pedidos` es de
@@ -111,7 +112,7 @@ npx serve .
   accedé escribiéndola directamente en el navegador (guardala como
   favorito) o compartiéndola solo con el equipo de la cooperativa.
 
-## 6. Comandos de Git para subir el proyecto a tu repositorio
+## 5. Comandos de Git para subir el proyecto a tu repositorio
 
 Desde la carpeta del proyecto (`C:\Users\Usuario\Impresion3D-Cooperativa`):
 
