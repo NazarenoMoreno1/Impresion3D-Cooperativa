@@ -16,6 +16,9 @@
 //    el valor de NOTIFY_EMAIL desde js/app.js).
 // 4) "Account" → "General" → copiá tu Public Key.
 // 5) Reemplazá los 3 valores de abajo por los tuyos.
+// 6) En el template de EmailJS, poné en el campo "To email" la variable
+//    {{to_email}} y en "Reply To" la variable {{reply_to}} (opcional, así
+//    la cooperativa le responde directo al alumno).
 // ================================================================
 export const EMAILJS_PUBLIC_KEY = "TU_PUBLIC_KEY";
 export const EMAILJS_SERVICE_ID = "TU_SERVICE_ID";
@@ -23,3 +26,16 @@ export const EMAILJS_TEMPLATE_ID = "TU_TEMPLATE_ID";
 
 // Email de la cooperativa que recibe la notificación de cada pedido nuevo.
 export const NOTIFY_EMAIL = "cooperativaetecum@gmail.com";
+
+// ----------------------------------------------------------------
+// LOGO del encabezado del CORREO.
+// El sitio usa assets/logo.svg en todos lados, pero los clientes de email
+// (Gmail, Outlook) NO renderizan SVG. Para el mail hace falta un PNG del
+// MISMO logo: exportá assets/logo.svg a PNG (p. ej. 240x240), subilo a un
+// lugar público y pegá la URL acá. Opciones:
+//   - assets/logo.png dentro de tu deploy (GitHub Pages / Firebase Hosting), o
+//   - un archivo subido a Firebase Storage (usá su "download URL").
+// Si la URL no carga, el correo igual se ve bien: el encabezado usa el
+// degradado de marca + el texto "InnovaTec" como respaldo.
+export const LOGO_URL =
+  "https://nazarenomoreno1.github.io/Impresion3D-Cooperativa/assets/logo.png";

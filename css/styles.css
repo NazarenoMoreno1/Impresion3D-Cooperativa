@@ -1,29 +1,96 @@
 :root{
-  --blue:#234083;
-  --green:#2FA84F;
-  --yellow:#E1BA22;
-  --dark:#122144;
-  --bg:#FFFFFF;
-  --bg-soft:#FAFAFA;
+  /* ---- Paleta oficial ---- */
+  --emerald:#10B981;      /* Verde Esmeralda Cooperativo · acento principal */
+  --emerald-strong:#059669;
+  --navy:#0F172A;         /* Azul Marino / Pizarra · navbar, footer, botón primario, superficies oscuras */
+  --navy-hover:#1E3A8A;   /* Azul Noche · hover de botones y enlaces oscuros */
+  --ink:#1E293B;          /* Slate 800 · texto y títulos principales */
+  --muted:#64748B;        /* Slate 500 · texto secundario y metadatos */
+  --line:#E2E8F0;         /* Slate 200 · bordes y divisores */
+  --surface:#F1F5F9;      /* Slate 100 · inputs deshabilitados, dropzone, separadores */
+  --bg:#F8FAFC;           /* Slate 50 · fondo general del body */
+  --white:#FFFFFF;
+  --danger:#EF4444;
+  --amber:#F59E0B;
+
+  /* ---- Alias retrocompatibles (por si queda algún var() antiguo) ---- */
+  --blue:var(--navy);
+  --green:var(--emerald);
+  --yellow:var(--amber);
+  --dark:var(--ink);
+  --bg-soft:var(--surface);
 }
 
 *{box-sizing:border-box;}
 html{scroll-behavior:smooth;}
 body{
   margin:0;
-  font-family:'Inter',ui-sans-serif,system-ui,sans-serif;
-  color:var(--dark);
+  font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  color:var(--ink);
   background:var(--bg);
   min-height:100vh;
   position:relative;
   overflow-x:hidden;
 }
-h1,h2,h3,.font-display{font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;}
+h1,h2,h3,.font-display{
+  font-family:'Montserrat',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  font-weight:800;
+  letter-spacing:-0.01em;
+}
 
-/* ============ Detalles geométricos translúcidos en los costados ============ */
-.side-deco{position:fixed;top:0;height:100vh;width:220px;pointer-events:none;z-index:0;opacity:.6;}
+/* ================================================================
+   Animación lateral minimalista (reemplaza a los detalles geométricos).
+   Sin ilustración literal: un eje con marcas tipo "capa", un barrido
+   suave, partículas que ascienden y geometría que gira lento. Todo con
+   la paleta nueva, muy tenue, detrás del contenido y sin capturar el mouse.
+   ================================================================ */
+.side-deco{position:fixed;top:0;height:100vh;width:220px;pointer-events:none;z-index:0;opacity:1;}
 .side-deco.left{left:0;}
 .side-deco.right{right:0;transform:scaleX(-1);}
+
+.side-flow{overflow:visible;}
+.side-flow .sf-axis{stroke:var(--ink);stroke-width:1.5;opacity:.09;}
+.side-flow .sf-ticks line{stroke:var(--ink);stroke-width:2;stroke-linecap:round;opacity:.06;}
+.side-flow .sf-glow{transform-box:fill-box;transform-origin:center;animation:sfGlow 16s ease-in-out infinite;}
+.side-flow .sf-scan{fill:var(--emerald);opacity:.45;animation:sfScan 6.5s cubic-bezier(.45,0,.55,1) infinite;}
+.side-flow .sf-dot{fill:var(--emerald);opacity:0;animation:sfRise 7s linear infinite;}
+.side-flow .sf-dot--2{animation-duration:9.5s;animation-delay:-3s;}
+.side-flow .sf-dot--3{animation-duration:8s;animation-delay:-5.5s;}
+.side-flow .sf-diamond{fill:none;stroke:var(--navy);stroke-width:1.5;opacity:.10;transform-box:fill-box;transform-origin:center;animation:sfSpin 26s linear infinite;}
+.side-flow .sf-diamond--2{animation-duration:34s;animation-direction:reverse;}
+.side-flow .sf-glow,.side-flow .sf-scan,.side-flow .sf-dot,.side-flow .sf-diamond{will-change:transform;}
+
+/* La columna derecha va desfasada para que no se muevan en espejo exacto */
+.side-deco.right .sf-scan{animation-delay:-3.25s;}
+.side-deco.right .sf-glow{animation-delay:-8s;}
+.side-deco.right .sf-dot--1{animation-delay:-2s;}
+
+@keyframes sfGlow{
+  0%,100%{transform:translateY(-70px);}
+  50%{transform:translateY(70px);}
+}
+@keyframes sfScan{
+  0%{transform:translateY(250px);opacity:0;}
+  14%{opacity:.45;}
+  86%{opacity:.45;}
+  100%{transform:translateY(-250px);opacity:0;}
+}
+@keyframes sfRise{
+  0%{transform:translateY(0);opacity:0;}
+  12%{opacity:.55;}
+  85%{opacity:.55;}
+  100%{transform:translateY(-540px);opacity:0;}
+}
+@keyframes sfSpin{ to{transform:rotate(360deg);} }
+
+/* En pantallas donde los laterales pisarían el formulario, se ocultan */
+@media (max-width:1280px){ .side-deco{display:none;} }
+
+@media (prefers-reduced-motion:reduce){
+  .side-flow .sf-glow,.side-flow .sf-scan,.side-flow .sf-dot,.side-flow .sf-diamond{animation:none;}
+  .side-flow .sf-scan{opacity:.22;}
+  .side-flow .sf-dot{opacity:.35;}
+}
 
 /* ============ Animaciones de entrada ============ */
 @keyframes fadeInScale{
@@ -57,85 +124,83 @@ h1,h2,h3,.font-display{font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;
 
 /* ============ Tarjetas ============ */
 .card{
-  background:#fff;
-  border-radius:1.75rem;
-  box-shadow:0 20px 60px -20px rgba(18,33,68,.18);
-  border:1px solid rgba(18,33,68,.05);
+  background:var(--white);
+  border-radius:1.5rem;
+  box-shadow:0 20px 45px -24px rgba(15,23,42,.20);
+  border:1px solid var(--line);
 }
 
 /* ============ Campos con floating label ============ */
 .field{position:relative;}
 .field input:not([type=checkbox]),
 .field select{
-  width:100%;padding:1.3rem 1rem .5rem 2.7rem;border-radius:.9rem;
-  border:1.5px solid #e6e9f2;background:var(--bg-soft);font-size:.95rem;color:var(--dark);
+  width:100%;padding:1.3rem 1rem .5rem 2.7rem;border-radius:.85rem;
+  border:1.5px solid var(--line);background:var(--surface);font-size:.95rem;color:var(--ink);
   transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
 .field select{padding-left:2.7rem;appearance:none;}
 .field input:focus,.field select:focus{
-  outline:none;border-color:var(--blue);background:#fff;
-  box-shadow:0 0 0 4px rgba(35,64,131,.10);
+  outline:none;border-color:var(--emerald);background:var(--white);
+  box-shadow:0 0 0 4px rgba(16,185,129,.14);
 }
 .field label{
-  position:absolute;left:2.7rem;top:1.05rem;font-size:.9rem;color:#8a91a8;
+  position:absolute;left:2.7rem;top:1.05rem;font-size:.9rem;color:#94A3B8;
   pointer-events:none;transition:all .18s ease;
 }
 .field input:focus + label,
 .field input:not(:placeholder-shown) + label,
 .field select:focus ~ label,
 .field select.has-value ~ label{
-  top:.35rem;font-size:.66rem;font-weight:600;letter-spacing:.02em;color:var(--blue);
+  top:.35rem;font-size:.66rem;font-weight:600;letter-spacing:.02em;color:var(--emerald-strong);
 }
-.field-icon{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:#9aa2ba;width:1.1rem;height:1.1rem;}
-.field input:focus ~ .field-icon,.field select:focus ~ .field-icon{color:var(--blue);}
-.field-error{font-size:.72rem;color:#e0433c;margin-top:.3rem;min-height:1em;padding-left:.25rem;}
+.field-icon{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:#94A3B8;width:1.1rem;height:1.1rem;}
+.field input:focus ~ .field-icon,.field select:focus ~ .field-icon{color:var(--emerald);}
+.field-error{font-size:.72rem;color:var(--danger);margin-top:.3rem;min-height:1em;padding-left:.25rem;}
 
 /* ============ Dropzone ============ */
 .dropzone{
-  border:2px dashed #d5d9e6;border-radius:1.1rem;background:var(--bg-soft);
+  border:2px dashed #CBD5E1;border-radius:1.1rem;background:var(--surface);
   transition:all .2s ease;cursor:pointer;
 }
-.dropzone.dragover{border-color:var(--green);background:#eefaf1;animation:pulseBorder .9s ease-in-out infinite;}
-.dropzone.has-file{border-style:solid;border-color:var(--green);background:#f3fbf5;}
-.progress-track{height:.45rem;border-radius:9999px;background:#e6e9f2;overflow:hidden;}
+.dropzone.dragover{border-color:var(--emerald);background:rgba(16,185,129,.06);animation:pulseBorder .9s ease-in-out infinite;}
+.dropzone.has-file{border-style:solid;border-color:var(--emerald);background:rgba(16,185,129,.05);}
+.progress-track{height:.45rem;border-radius:9999px;background:var(--line);overflow:hidden;}
 .progress-bar{
   height:100%;border-radius:9999px;width:0%;
-  background:linear-gradient(90deg,var(--green),#57d67c,var(--green));
+  background:linear-gradient(90deg,var(--emerald),#34D399,var(--emerald));
   background-size:200% 100%;animation:shimmer 1.3s linear infinite;
   transition:width .15s ease-out;
 }
 
 /* ============ Botón primario ============ */
 .btn-primary{
-  position:relative;overflow:hidden;background:var(--blue);color:#fff;border:none;cursor:pointer;
-  transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+  position:relative;overflow:hidden;background:var(--navy);color:#fff;border:none;cursor:pointer;
+  transition:background .25s ease, transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
 }
-.btn-primary::before{
-  content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--green),var(--yellow));
-  opacity:0;transition:opacity .35s ease;
+.btn-primary:hover:not(:disabled){
+  background:var(--navy-hover);transform:translateY(-2px);
+  box-shadow:0 16px 30px -12px rgba(30,58,138,.5);
 }
-.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(47,168,79,.4);}
-.btn-primary:hover:not(:disabled)::before{opacity:1;}
 .btn-primary span{position:relative;z-index:1;}
 .btn-primary:disabled{opacity:.6;cursor:not-allowed;}
 
 .btn-ghost{
-  background:transparent;border:1.5px solid #e6e9f2;color:var(--dark);
-  transition:border-color .2s ease, color .2s ease;
+  background:transparent;border:1.5px solid var(--line);color:var(--ink);
+  transition:border-color .2s ease, color .2s ease, background .2s ease;
 }
-.btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.btn-ghost:hover{border-color:var(--navy);color:var(--navy);background:var(--surface);}
 
 /* ============ Badges de estado ============ */
 .badge{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border-radius:9999px;font-size:.72rem;font-weight:600;}
 .badge-dot{width:.4rem;height:.4rem;border-radius:9999px;}
-.badge-Pendiente{background:rgba(225,186,34,.14);color:#8a6d0a;}
-.badge-Pendiente .badge-dot{background:var(--yellow);}
-.badge-EnImpresion{background:rgba(35,64,131,.10);color:var(--blue);}
-.badge-EnImpresion .badge-dot{background:var(--blue);}
-.badge-Listo{background:rgba(47,168,79,.12);color:#1d7d3a;}
-.badge-Listo .badge-dot{background:var(--green);}
-.badge-Cancelado{background:rgba(224,67,60,.12);color:#c22a24;}
-.badge-Cancelado .badge-dot{background:#e0433c;}
+.badge-Pendiente{background:rgba(245,158,11,.14);color:#B45309;}
+.badge-Pendiente .badge-dot{background:var(--amber);}
+.badge-EnImpresion{background:rgba(30,58,138,.12);color:#1E3A8A;}
+.badge-EnImpresion .badge-dot{background:var(--navy-hover);}
+.badge-Listo{background:rgba(16,185,129,.14);color:#047857;}
+.badge-Listo .badge-dot{background:var(--emerald);}
+.badge-Cancelado{background:rgba(239,68,68,.12);color:#B91C1C;}
+.badge-Cancelado .badge-dot{background:var(--danger);}
 
 /* ============ Checkmark de éxito ============ */
 .check-circle{stroke-dasharray:166;stroke-dashoffset:166;animation:dashDraw .6s ease forwards .1s;}
@@ -144,6 +209,31 @@ h1,h2,h3,.font-display{font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;
 .spin{animation:spin 1s linear infinite;}
 
 .thin-scroll::-webkit-scrollbar{height:6px;width:6px;}
-.thin-scroll::-webkit-scrollbar-thumb{background:#d5d9e6;border-radius:9999px;}
+.thin-scroll::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9999px;}
+
+/* ================================================================
+   Acceso al Panel de Administración en la vista pública
+   - Oculto por defecto (atributo [hidden]).
+   - JS (app.js · AdminNav) lo muestra sólo cuando Firebase Auth
+     reporta un usuario de la cooperativa con sesión iniciada.
+   ================================================================ */
+.admin-nav{display:flex;}
+.admin-nav__link{
+  display:inline-flex;align-items:center;gap:.45rem;
+  font-size:.82rem;font-weight:600;color:var(--navy);
+  background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.24);
+  padding:.5rem .9rem;border-radius:9999px;text-decoration:none;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.admin-nav__link:hover{background:rgba(16,185,129,.16);border-color:var(--emerald);transform:translateY(-1px);}
+.admin-nav__link i{width:1rem;height:1rem;}
+.admin-nav__logout{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:2rem;height:2rem;border-radius:9999px;
+  border:1px solid var(--line);background:var(--white);color:var(--muted);cursor:pointer;
+  transition:color .2s ease,border-color .2s ease;
+}
+.admin-nav__logout:hover{color:var(--danger);border-color:#FCA5A5;}
+.admin-nav__logout i{width:1rem;height:1rem;}
 
 [hidden]{display:none !important;}

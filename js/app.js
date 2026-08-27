@@ -14,16 +14,40 @@ import {
 import {
   getStorage, ref, uploadBytesResumable, getDownloadURL,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {
+  getAuth, onAuthStateChanged, signOut,
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import emailjs from "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm";
 import { firebaseConfig } from "./firebase-config.js";
-import { EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, NOTIFY_EMAIL } from "./email-config.js";
+import {
+  EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, NOTIFY_EMAIL, LOGO_URL,
+} from "./email-config.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const storage = getStorage(app);
+const auth = getAuth(app);
 
-if (EMAILJS_PUBLIC_KEY !== "TU_PUBLIC_KEY") {
+// ¿Firebase tiene credenciales reales cargadas? (si no, el enlace a /admin
+// se mantiene oculto en la vista pública).
+const FIREBASE_READY =
+  !!firebaseConfig?.apiKey && firebaseConfig.apiKey !== "TU_API_KEY";
+
+// EmailJS sólo se considera "listo" si las 3 credenciales fueron completadas
+// en js/email-config.js. Mientras tanto, el pedido se guarda igual y sólo se
+// omite el aviso por correo (con un warning claro en consola).
+const EMAILJS_READY =
+  !!EMAILJS_PUBLIC_KEY && EMAILJS_PUBLIC_KEY !== "TU_PUBLIC_KEY" &&
+  !!EMAILJS_SERVICE_ID && EMAILJS_SERVICE_ID !== "TU_SERVICE_ID" &&
+  !!EMAILJS_TEMPLATE_ID && EMAILJS_TEMPLATE_ID !== "TU_TEMPLATE_ID";
+
+if (EMAILJS_READY) {
   emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+} else {
+  console.warn(
+    "[EmailJS] Aviso por correo DESACTIVADO: completá js/email-config.js " +
+    "(EMAILJS_PUBLIC_KEY / EMAILJS_SERVICE_ID / EMAILJS_TEMPLATE_ID). Ver README.md, sección 2."
+  );
 }
 
 const ALLOWED_EXT = ["stl", "obj", "3mf"];
@@ -152,12 +176,14 @@ const Form = (() => {
   }
 
   async function sendNotificationEmail(pedido) {
-    if (EMAILJS_PUBLIC_KEY === "TU_PUBLIC_KEY") {
-      console.warn("[EmailJS] No configurado: se omitió el envío de email. Ver js/email-config.js y README.md.");
+    if (!EMAILJS_READY) {
+      console.warn("[EmailJS] Sin credenciales: se omitió el aviso por correo. Ver js/email-config.js y README.md.");
       return;
     }
     await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-      to_email: NOTIFY_EMAIL,
+      to_email: NOTIFY_EMAIL,       // destinatario (campo "To email" del template)
+      reply_to: pedido.email,       // responder-a: escribe directo al alumno
+      logo_url: LOGO_URL,           // logo del encabezado del correo
       nombre: pedido.nombre,
       curso: pedido.curso,
       email: pedido.email,
@@ -167,11 +193,21 @@ const Form = (() => {
       estado: pedido.status,
       fecha_envio: new Date().toLocaleString("es-AR"),
     });
+    console.info("[EmailJS] Aviso de nuevo pedido enviado a", NOTIFY_EMAIL);
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (!validateAll()) { toast("Revisá los campos marcados en rojo."); return; }
+
+    // Sin credenciales de Firebase no se puede subir el archivo ni guardar el
+    // pedido: cortamos acá con un mensaje claro en vez de quedar "Enviando..."
+    // colgado mientras el SDK reintenta contra un proyecto inexistente.
+    if (!FIREBASE_READY) {
+      toast("La app todavía no está conectada a Firebase. Completá js/firebase-config.js (ver README).");
+      console.error("[Firebase] Falta configurar js/firebase-config.js — el pedido no puede guardarse.");
+      return;
+    }
 
     const btn = $("#submit-btn");
     btn.disabled = true;
@@ -189,10 +225,22 @@ const Form = (() => {
       const uploadTask = uploadBytesResumable(storageRef, selectedFile);
 
       await new Promise((resolve, reject) => {
-        uploadTask.on("state_changed", (snap) => {
-          const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-          $("#dz-progress").style.width = pct + "%";
-        }, reject, resolve);
+        // Guarda de tiempo: si la subida se estanca (red, CORS, reglas de
+        // Storage mal configuradas) el SDK reintenta sin cortar nunca. A los
+        // 90 s cancelamos y devolvemos un error legible.
+        const timer = setTimeout(() => {
+          try { uploadTask.cancel(); } catch (_) {}
+          reject(new Error("La subida del archivo tardó demasiado. Revisá la conexión y las reglas de Storage."));
+        }, 90000);
+
+        uploadTask.on("state_changed",
+          (snap) => {
+            const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+            $("#dz-progress").style.width = pct + "%";
+          },
+          (err) => { clearTimeout(timer); reject(err); },
+          () => { clearTimeout(timer); resolve(); }
+        );
       });
 
       const fileURL = await getDownloadURL(storageRef);
@@ -213,11 +261,23 @@ const Form = (() => {
       };
       await setDoc(newDocRef, pedido);
 
-      // 4) Disparar la notificación por email a la cooperativa.
-      await sendNotificationEmail(pedido);
-
+      // 4) El pedido ya quedó guardado de forma segura. Mostramos el éxito
+      //    SIN esperar al correo, para no bloquear al alumno ni marcar como
+      //    "error" un pedido que en realidad se registró bien.
       showSuccess();
       resetForm();
+
+      // 5) Aviso por email a la cooperativa: best-effort. El pedido ya está
+      //    guardado, así que pase lo que pase con el correo no se pierde.
+      if (!EMAILJS_READY) {
+        console.warn("[EmailJS] Pedido guardado, pero el aviso por correo NO se envió: faltan credenciales en js/email-config.js. Ver README.md, sección 2.");
+        toast("Pedido registrado. Falta configurar el envío de email (js/email-config.js).");
+      } else {
+        sendNotificationEmail(pedido).catch((mailErr) => {
+          console.error("[EmailJS] No se pudo enviar el aviso por correo:", mailErr);
+          toast("Pedido registrado. El aviso por email a la cooperativa quedó pendiente.");
+        });
+      }
     } catch (err) {
       console.error(err);
       toast("Ocurrió un error al enviar el pedido. Intentá nuevamente.");
@@ -252,7 +312,7 @@ const Form = (() => {
    CONFETI (celebración al enviar)
    ================================================================ */
 const Confetti = {
-  colors: ["#234083", "#2FA84F", "#E1BA22", "#122144"],
+  colors: ["#10B981", "#0F172A", "#1E3A8A", "#F59E0B", "#34D399"],
   burst(count = 46) {
     for (let i = 0; i < count; i++) {
       const piece = document.createElement("div");
@@ -336,9 +396,48 @@ const StatusLookup = (() => {
   return { init };
 })();
 
+/* ================================================================
+   ACCESO AL PANEL DE ADMINISTRACIÓN (dinámico según Firebase Auth)
+   - El enlace del header arranca con [hidden]: invisible para todos.
+   - onAuthStateChanged: si hay un usuario de la cooperativa con sesión
+     iniciada, se muestra el enlace a /admin. Al cerrar sesión (acá o en
+     el propio panel) desaparece solo, sin recargar la página.
+   ================================================================ */
+const AdminNav = (() => {
+  function init() {
+    const nav = $("#admin-nav");
+    if (!nav) return;
+
+    $("#admin-logout")?.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        toast("Sesión de administración cerrada.");
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    // Sin credenciales de Firebase el enlace queda oculto (no hay sesión posible).
+    if (!FIREBASE_READY) return;
+
+    try {
+      onAuthStateChanged(auth, (user) => {
+        nav.hidden = !user;
+        document.body.classList.toggle("is-authed", !!user);
+        if (user) refreshIcons();
+      });
+    } catch (err) {
+      console.warn("[Auth] No se pudo inicializar la sesión:", err);
+    }
+  }
+
+  return { init };
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
   $("#year").textContent = new Date().getFullYear();
   Form.init();
   StatusLookup.init();
+  AdminNav.init();
   refreshIcons();
 });

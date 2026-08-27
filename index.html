@@ -12,12 +12,23 @@
     theme: {
       extend: {
         colors: {
-          'innova-blue': '#234083',
-          'innova-green': '#2FA84F',
-          'innova-yellow': '#E1BA22',
-          'innova-dark': '#122144',
+          'innova-emerald': '#10B981',
+          'innova-navy': '#0F172A',
+          'innova-navy-hover': '#1E3A8A',
+          'innova-ink': '#1E293B',
+          'innova-muted': '#64748B',
+          'innova-line': '#E2E8F0',
+          'innova-surface': '#F1F5F9',
+          /* Alias retrocompatibles con las clases ya usadas en el markup */
+          'innova-blue': '#0F172A',
+          'innova-green': '#10B981',
+          'innova-yellow': '#F59E0B',
+          'innova-dark': '#1E293B',
         },
-        fontFamily: { display: ['Poppins','sans-serif'] },
+        fontFamily: {
+          display: ['Montserrat','ui-sans-serif','system-ui','sans-serif'],
+          sans: ['"Plus Jakarta Sans"','ui-sans-serif','system-ui','sans-serif'],
+        },
       }
     }
   };
@@ -25,7 +36,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
@@ -33,20 +44,81 @@
 </head>
 <body>
 
-<!-- Detalles geométricos translúcidos en los costados, inspirados en los cortes del logo -->
-<svg class="side-deco left" viewBox="0 0 220 800" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="0,0 90,0 0,180" fill="#234083" opacity="0.05"/>
-  <polygon points="0,260 70,320 0,420" fill="#2FA84F" opacity="0.06"/>
-  <polygon points="0,520 50,600 0,720" fill="#E1BA22" opacity="0.06"/>
+<!-- =====================================================================
+     Animación lateral minimalista (decorativa, no interactiva).
+     Sin ilustración literal: un eje con marcas tipo "capa", un barrido
+     suave, partículas que ascienden y geometría que gira lento. Paleta
+     nueva, muy tenue. Toda la animación vive en css/styles.css (.side-flow).
+     El markup se repite izquierda/derecha; la derecha se espeja por CSS.
+====================================================================== -->
+<svg class="side-deco left side-flow" viewBox="0 0 120 700" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="sf-glow-l" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle class="sf-glow" cx="60" cy="350" r="120" fill="url(#sf-glow-l)"/>
+  <line class="sf-axis" x1="60" y1="60" x2="60" y2="640"/>
+
+  <g class="sf-ticks">
+    <line x1="44" y1="120" x2="76" y2="120"/>
+    <line x1="44" y1="176" x2="76" y2="176"/>
+    <line x1="44" y1="232" x2="76" y2="232"/>
+    <line x1="44" y1="288" x2="76" y2="288"/>
+    <line x1="44" y1="344" x2="76" y2="344"/>
+    <line x1="44" y1="400" x2="76" y2="400"/>
+    <line x1="44" y1="456" x2="76" y2="456"/>
+    <line x1="44" y1="512" x2="76" y2="512"/>
+    <line x1="44" y1="568" x2="76" y2="568"/>
+  </g>
+
+  <rect class="sf-scan" x="54" y="320" width="12" height="60" rx="6"/>
+
+  <rect class="sf-diamond sf-diamond--1" x="48" y="150" width="24" height="24" rx="4"/>
+  <rect class="sf-diamond sf-diamond--2" x="52" y="500" width="16" height="16" rx="3"/>
+
+  <circle class="sf-dot sf-dot--1" cx="60" cy="610" r="3"/>
+  <circle class="sf-dot sf-dot--2" cx="47" cy="610" r="2"/>
+  <circle class="sf-dot sf-dot--3" cx="73" cy="610" r="2.5"/>
 </svg>
-<svg class="side-deco right" viewBox="0 0 220 800" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="0,0 90,0 0,180" fill="#2FA84F" opacity="0.05"/>
-  <polygon points="0,300 70,360 0,460" fill="#234083" opacity="0.06"/>
-  <polygon points="0,560 50,640 0,760" fill="#E1BA22" opacity="0.05"/>
+
+<svg class="side-deco right side-flow" viewBox="0 0 120 700" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="sf-glow-r" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle class="sf-glow" cx="60" cy="350" r="120" fill="url(#sf-glow-r)"/>
+  <line class="sf-axis" x1="60" y1="60" x2="60" y2="640"/>
+
+  <g class="sf-ticks">
+    <line x1="44" y1="120" x2="76" y2="120"/>
+    <line x1="44" y1="176" x2="76" y2="176"/>
+    <line x1="44" y1="232" x2="76" y2="232"/>
+    <line x1="44" y1="288" x2="76" y2="288"/>
+    <line x1="44" y1="344" x2="76" y2="344"/>
+    <line x1="44" y1="400" x2="76" y2="400"/>
+    <line x1="44" y1="456" x2="76" y2="456"/>
+    <line x1="44" y1="512" x2="76" y2="512"/>
+    <line x1="44" y1="568" x2="76" y2="568"/>
+  </g>
+
+  <rect class="sf-scan" x="54" y="320" width="12" height="60" rx="6"/>
+
+  <rect class="sf-diamond sf-diamond--1" x="48" y="150" width="24" height="24" rx="4"/>
+  <rect class="sf-diamond sf-diamond--2" x="52" y="500" width="16" height="16" rx="3"/>
+
+  <circle class="sf-dot sf-dot--1" cx="60" cy="610" r="3"/>
+  <circle class="sf-dot sf-dot--2" cx="47" cy="610" r="2"/>
+  <circle class="sf-dot sf-dot--3" cx="73" cy="610" r="2.5"/>
 </svg>
 
 <!-- Header minimalista -->
-<header class="relative z-10 max-w-5xl mx-auto px-5 md:px-8 h-24 flex items-center">
+<header class="relative z-10 max-w-5xl mx-auto px-5 md:px-8 h-24 flex items-center justify-between">
   <div class="flex items-center gap-3 anim-fade-scale">
     <img src="assets/logo.svg" alt="InnovaTec" class="w-11 h-11" />
     <div class="leading-tight">
@@ -54,6 +126,21 @@
       <p class="text-[11px] text-slate-400 font-medium -mt-0.5">Impresión 3D · Pedidos</p>
     </div>
   </div>
+
+  <!-- Acceso al Panel de Administración:
+       OCULTO para cualquier visitante. app.js (AdminNav) sólo quita el
+       atributo [hidden] cuando Firebase Auth reporta una sesión activa de
+       la cooperativa; al cerrar sesión vuelve a ocultarse automáticamente. -->
+  <nav id="admin-nav" class="admin-nav items-center gap-2 anim-fade-scale" hidden>
+    <a href="admin/" class="admin-nav__link">
+      <i data-lucide="layout-dashboard"></i>
+      <span class="hidden sm:inline">Panel de administración</span>
+      <span class="sm:hidden">Panel</span>
+    </a>
+    <button type="button" id="admin-logout" class="admin-nav__logout" title="Cerrar sesión" aria-label="Cerrar sesión">
+      <i data-lucide="log-out"></i>
+    </button>
+  </nav>
 </header>
 
 <main class="relative z-10 max-w-5xl mx-auto px-5 md:px-8 pb-20">
@@ -171,8 +258,8 @@
 <div id="success-overlay" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-innova-dark/40 backdrop-blur-sm">
   <div class="card p-10 max-w-sm w-[90%] text-center">
     <svg class="w-20 h-20 mx-auto mb-5" viewBox="0 0 52 52">
-      <circle class="check-circle" cx="26" cy="26" r="24" fill="none" stroke="#2FA84F" stroke-width="3"/>
-      <path class="check-mark" fill="none" stroke="#2FA84F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14 27l7 7 16-16"/>
+      <circle class="check-circle" cx="26" cy="26" r="24" fill="none" stroke="#10B981" stroke-width="3"/>
+      <path class="check-mark" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M14 27l7 7 16-16"/>
     </svg>
     <h3 class="font-display text-xl font-bold text-innova-dark mb-2">¡Pedido enviado!</h3>
     <p class="text-slate-500 text-sm mb-6">Recibimos tu solicitud correctamente. Podés consultar el estado más abajo cuando quieras.</p>

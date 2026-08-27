@@ -15,18 +15,23 @@ js/firebase-config.js   Configuración de tu proyecto Firebase (completar)
 js/email-config.js       Configuración de EmailJS para las notificaciones (completar)
 js/app.js               Lógica de la vista pública
 js/admin.js             Lógica del panel de administración
-assets/logo.svg          Isotipo InnovaTec (reemplazar por el archivo real)
+assets/logo.svg          Isotipo oficial InnovaTec (SVG) — favicon + header público + panel admin
 email-template.html      Plantilla de correo para pegar en EmailJS
 firestore.rules          Reglas de seguridad de Firestore
 storage.rules             Reglas de seguridad de Storage
 ```
 
-> **Sobre el logo**: `assets/logo.svg` es una recreación estilizada armada a
-> partir de la imagen que compartiste (no tengo forma de extraer el archivo
-> original pixel a pixel desde una imagen pegada en el chat). Para usar el
-> logo real, reemplazá `assets/logo.svg` por tu archivo (podés mantener el
-> nombre `logo.svg`, o usar `logo.png` y ajustar el `src="assets/logo..."`
-> en `index.html` y `admin/index.html`).
+> **Sobre el logo**: `assets/logo.svg` es el isotipo oficial provisto por la
+> cooperativa (archivo de Affinity/Serif, sin texto, para fondo claro). Se usa
+> tal cual en todos los lugares del sitio: favicon, header de `index.html`,
+> login y dashboard de `admin/`. Lo único que se ajustó del archivo original
+> es el `viewBox` (recortado al contorno del dibujo para que no aparezca
+> diminuto y descentrado); **ningún trazo del logo fue modificado**.
+>
+> **En el correo NO se puede usar el SVG**: Gmail/Outlook no renderizan SVG en
+> mails. Para el encabezado del email hace falta un **PNG** del mismo logo:
+> exportá `assets/logo.svg` a PNG (p. ej. 240×240), subilo a un lugar público
+> y pegá la URL en `LOGO_URL` dentro de `js/email-config.js`.
 
 ## 1. Crear y configurar el proyecto Firebase
 
@@ -65,13 +70,27 @@ alcanza para 200 emails/mes.
    de Gmail). Anotá el **Service ID**.
 3. **Email Templates** → creá una plantilla nueva, abrí el editor en modo
    código ("Code Editor") y pegá el contenido de
-   [`email-template.html`](email-template.html). Asegurate de que el campo
-   **"To email"** de la plantilla use la variable `{{to_email}}` (ya se
-   envía con el valor `cooperativaetecum@gmail.com` desde el formulario).
+   [`email-template.html`](email-template.html). En la configuración del
+   template:
+   - **"To email"** → usá la variable `{{to_email}}` (se envía con el valor
+     `cooperativaetecum@gmail.com` desde el formulario).
+   - **"Reply To"** → usá `{{reply_to}}` (opcional: así "Responder" escribe
+     directo al alumno).
+
    Anotá el **Template ID**.
 4. **Account → General** → copiá tu **Public Key**.
 5. Pegá los 3 valores en [`js/email-config.js`](js/email-config.js),
    reemplazando los `TU_...`.
+6. **Logo del correo** (opcional pero recomendado): los clientes de email no
+   renderizan SVG. Subí una versión **PNG/JPG** del logo a un lugar público
+   (por ejemplo `assets/logo.png` en tu deploy de GitHub Pages / Firebase
+   Hosting, o un archivo en Firebase Storage) y pegá su URL en `LOGO_URL`
+   dentro de [`js/email-config.js`](js/email-config.js). Si la URL no carga,
+   el correo igual se ve bien (encabezado con el degradado de marca).
+
+El flujo de envío es **best-effort**: el pedido se guarda en Firestore antes
+de intentar el correo, así que si EmailJS falla el pedido **no se pierde**
+(queda un aviso en pantalla y en la consola).
 
 Mientras esos valores no se completen, la app funciona igual (guarda el
 pedido normalmente) pero **no** intenta enviar el email — queda un aviso en
@@ -108,9 +127,15 @@ npx serve .
   exponer la colección completa a lectura pública.
 - **Solo** los usuarios que crees manualmente en Authentication pueden
   entrar a `/admin` y cambiar estados o borrar pedidos.
-- La ruta `/admin` no tiene ningún link visible desde la vista pública —
-  accedé escribiéndola directamente en el navegador (guardala como
-  favorito) o compartiéndola solo con el equipo de la cooperativa.
+- Para un **visitante anónimo**, la vista pública no muestra ningún enlace
+  al panel: se entra escribiendo `/admin` directamente en el navegador
+  (guardala como favorito) o compartiendo la ruta solo con la cooperativa.
+- Una vez que un usuario de la cooperativa **inicia sesión** (en `/admin`),
+  Firebase Auth mantiene la sesión en ese navegador y la vista pública pasa
+  a mostrar un enlace **"Panel de administración"** en el header, con un
+  botón para **cerrar sesión**. Al cerrar sesión, el enlace desaparece
+  automáticamente (sin recargar). Esto es solo un atajo de UI: la seguridad
+  real la siguen aplicando las reglas de Firestore/Storage.
 
 ## 5. Comandos de Git para subir el proyecto a tu repositorio
 

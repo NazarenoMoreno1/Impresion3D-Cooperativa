@@ -12,12 +12,23 @@
     theme: {
       extend: {
         colors: {
-          'innova-blue': '#234083',
-          'innova-green': '#2FA84F',
-          'innova-yellow': '#E1BA22',
-          'innova-dark': '#122144',
+          'innova-emerald': '#10B981',
+          'innova-navy': '#0F172A',
+          'innova-navy-hover': '#1E3A8A',
+          'innova-ink': '#1E293B',
+          'innova-muted': '#64748B',
+          'innova-line': '#E2E8F0',
+          'innova-surface': '#F1F5F9',
+          /* Alias retrocompatibles con las clases ya usadas en el markup */
+          'innova-blue': '#0F172A',
+          'innova-green': '#10B981',
+          'innova-yellow': '#F59E0B',
+          'innova-dark': '#1E293B',
         },
-        fontFamily: { display: ['Poppins','sans-serif'] },
+        fontFamily: {
+          display: ['Montserrat','ui-sans-serif','system-ui','sans-serif'],
+          sans: ['"Plus Jakarta Sans"','ui-sans-serif','system-ui','sans-serif'],
+        },
       }
     }
   };
@@ -25,7 +36,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
