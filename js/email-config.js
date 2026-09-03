@@ -20,9 +20,9 @@
 //    {{to_email}} y en "Reply To" la variable {{reply_to}} (opcional, así
 //    la cooperativa le responde directo al alumno).
 // ================================================================
-export const EMAILJS_PUBLIC_KEY = "TU_PUBLIC_KEY";
-export const EMAILJS_SERVICE_ID = "TU_SERVICE_ID";
-export const EMAILJS_TEMPLATE_ID = "TU_TEMPLATE_ID";
+export const EMAILJS_PUBLIC_KEY = "0TgIf28eRAIToD702";
+export const EMAILJS_SERVICE_ID = "service_4paaql3";
+export const EMAILJS_TEMPLATE_ID = "template_15y9x4k";
 
 // Email de la cooperativa que recibe la notificación de cada pedido nuevo.
 export const NOTIFY_EMAIL = "cooperativaetecum@gmail.com";

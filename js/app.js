@@ -188,8 +188,10 @@ const Form = (() => {
       curso: pedido.curso,
       email: pedido.email,
       fecha: fmtDate(pedido.fecha),
-      archivo: `${pedido.fileName} (${fmtBytes(pedido.fileSize)})`,
-      archivo_url: pedido.fileURL,
+      archivo: pedido.fileURL
+        ? `${pedido.fileName} (${fmtBytes(pedido.fileSize)})`
+        : `${pedido.fileName} — archivo no adjunto (Firebase sin configurar)`,
+      archivo_url: pedido.fileURL || "#",
       estado: pedido.status,
       fecha_envio: new Date().toLocaleString("es-AR"),
     });
@@ -201,11 +203,42 @@ const Form = (() => {
     if (!validateAll()) { toast("Revisá los campos marcados en rojo."); return; }
 
     // Sin credenciales de Firebase no se puede subir el archivo ni guardar el
-    // pedido: cortamos acá con un mensaje claro en vez de quedar "Enviando..."
-    // colgado mientras el SDK reintenta contra un proyecto inexistente.
+    // pedido. Si EmailJS SÍ está configurado, igual mandamos un aviso de
+    // PRUEBA (solo datos del formulario, sin link de archivo) para verificar
+    // que el correo llega — el pedido no se guarda. Si tampoco hay EmailJS,
+    // cortamos con un mensaje claro en vez de quedar "Enviando..." colgado.
     if (!FIREBASE_READY) {
-      toast("La app todavía no está conectada a Firebase. Completá js/firebase-config.js (ver README).");
-      console.error("[Firebase] Falta configurar js/firebase-config.js — el pedido no puede guardarse.");
+      if (!EMAILJS_READY) {
+        toast("Falta configurar js/firebase-config.js (y js/email-config.js). Ver README.");
+        console.error("[Config] Firebase y EmailJS sin configurar: no hay nada que enviar.");
+        return;
+      }
+      const btnT = $("#submit-btn");
+      btnT.disabled = true;
+      btnT.innerHTML = '<span style="display:flex;align-items:center;gap:.5rem;"><i data-lucide="loader-2" class="w-4 h-4 spin"></i> Enviando...</span>';
+      refreshIcons();
+      try {
+        await sendNotificationEmail({
+          nombre: $("#f-nombre").value.trim(),
+          curso: $("#f-curso").value,
+          email: $("#f-email").value.trim(),
+          fecha: $("#f-fecha").value,
+          fileName: selectedFile ? selectedFile.name : "(sin archivo)",
+          fileSize: selectedFile ? selectedFile.size : 0,
+          fileURL: "",
+          status: "Pendiente",
+        });
+        showSuccess();
+        resetForm();
+        toast("Aviso de PRUEBA enviado. Sin Firebase el pedido no se guarda ni se sube el archivo.");
+      } catch (err) {
+        console.error("[EmailJS] Falló el envío de prueba:", err);
+        toast("No se pudo enviar el email de prueba. Revisá js/email-config.js y la consola (F12).");
+      } finally {
+        btnT.disabled = false;
+        btnT.innerHTML = '<span style="display:flex;align-items:center;gap:.5rem;"><i data-lucide="send" class="w-4 h-4"></i> Enviar Pedido</span>';
+        refreshIcons();
+      }
       return;
     }
 
